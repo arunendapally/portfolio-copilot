@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: see [docs/release.md](docs/release.md).
 
+## [1.1.1] - 2026-12-04
+
+Fixes from #53 (engine-bugs-nov18), shipped to installed copies by this version bump.
+
+### Fixed
+- `broker_status` takes `tools` (the broker tool names the chat can see) and no longer reports Kite as "not connected" before the first read when only the grouped Kite tools (session, portfolio, gtt, market, orders) are present; it asks for the Kite session check instead.
+- `ingest` takes IBKR rows under `positions` as well as `holdings`, and refuses rows under any other key or a cash value that is not a number, instead of ingesting 0 rows or saving cash as null. It says when no cash was given.
+- `export --format dashboard` writes broker, type, kind and bucket as the dashboard labels them (Kite, Equity, Stock, India equity) and `asof` as IST text. `prevClose` for Kite holdings is Kite's own previous close, not the last snapshot's price.
+
 ## [1.1.0] - 2026-11-19
 
 The issue backlog (#23, #33 to #41): setups, a watchlist, a deployment split, Kite basket files, intraday plans and a retro. Every figure comes from the investor's own data or reads; the new commands describe charts and levels and never suggest a security.
