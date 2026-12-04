@@ -1,0 +1,16 @@
+{
+  "feature": "release-1-1-1",
+  "lane": "task",
+  "stage": 4,
+  "branch": "task/release-1-1-1",
+  "createdAt": "2026-12-04T15:11:09.765Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-04T15:11:09.765Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-04T15:11:09.766Z"
+}
