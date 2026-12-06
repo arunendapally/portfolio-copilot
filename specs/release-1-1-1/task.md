@@ -51,7 +51,7 @@ Build: `node scripts/build.js` built v1.1.1 (full 72 files, lite 65); `--check` 
 Validate: `claude plugin validate . --strict` and `./editions/lite --strict` both passed (pre-existing lite README advisory: no install line)
 Evals full (`python evals/run-evals.py`): T0, T1, T2, T2g, T2u, T5 all PASS (evals/runs/20261204-204717.json)
 Evals lite (`--plugin-dir editions/lite --probes T0`): T0 PASS (evals/runs/20261204-204749.json)
-Evals T3 (`--probes T3 --analyze-symbol TITAN`): ERROR, the runner hit a Claude usage limit before reaching the plugin; not a plugin failure
+Evals T3 (`--probes T3 --analyze-symbol TITAN`, web only, fake Kite MCP, no broker data): 2 runs. Run 1 FAIL: Sources listed by name without URLs (evals/runs/20261206-183655.json). Run 2 REVIEW: agent delegated, no directives, Sources with URLs all PASS; 13 bracketed quotes vs 88 numbers left for a person (evals/runs/20261206-184021.json). No skill or agent file is in this diff, so the run 1 miss is model variance, not this change
 Removed, skipped or quarantined: none
 
 ## Pre-review
@@ -75,14 +75,22 @@ Look here first: two or three file:line places that need human judgement, each w
 Lenses run: the lenses that ran, by name. An empty ledger is valid; this line says what was looked at.
 Revert: the one step that undoes this (git revert of the merge, a flag off), and whether data must be backed out first. -->
 
+Risk: medium, because plugin.json, package.json and the two .plugin bundles are shipped code, not documents
+Open findings: 0
+Look here first: portfolio-copilot.plugin (the root bundles were last rebuilt at 1.1.0, so this rebuild also ships #53's core/tools.js, core/lib/export.js and core/lib/brokers/normalize.js to anyone installing from the README link: is that the intended 1.1.1 content?); CHANGELOG.md:5 (date 2026-12-04 is the prep date: change it if the tag lands on another day)
+Lenses run: tech-lead self-review (small change)
+Revert: git revert of the merge commit; no data to back out
+Checked mechanically: unzipped both .plugin bundles from origin/main and this branch and diffed them: only .claude-plugin/plugin.json (1.1.0 to 1.1.1), the three #53 source files above and LICENSE (CRLF to LF, text identical) differ; `node scripts/build.js --check` up to date; no other 1.1.0 left in shipped files (`git grep 1.1.0`); CHANGELOG 1.1.1 entries are the fragment verbatim; CI 9 of 9 green on 5904c3a
+Could not check: the claude.ai upload and the real-broker smoke (release steps 6 and 7, Arun's)
+
 ## Not verified
 
 <!-- What nobody checked, and why, one line each. The gate prints this section to the approver. Example:
 lodash in the browser bundle: only the Node tests ran.
      Or: None, because no behaviour changed and every changed line is covered by the suite above. -->
 
-T3 eval: blocked by a usage limit. Rerun: `python evals/run-evals.py --probes T3 --analyze-symbol TITAN`
-Pre-review agent: not run, the session hit its usage limit.
+T3 number quoting: the eval scores it REVIEW by design; nobody read the 88 numbers against their sources.
+T3 Sources line: flaky, 1 of 2 runs omitted URLs; release.md step 5 asks for all PASS, so Arun decides whether that holds the release.
 
 ### Remaining release steps (Arun)
 6. Real-broker smoke, read-only: `specs/001-v05-rebuild/quickstart.md` "Manual smoke" steps 1 to 5 with 1.1.1 installed.
