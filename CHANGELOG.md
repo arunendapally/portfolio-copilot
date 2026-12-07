@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: see [docs/release.md](docs/release.md).
 
+## [Unreleased]
+
+### Removed
+- The lite edition (`portfolio-copilot-lite`): its marketplace entry, `editions/lite/` and `portfolio-copilot-lite.plugin`. claude.ai skipped the whole marketplace because `editions/lite/.claude-plugin/plugin.json` sat inside the full plugin's root.
+
 ## [1.1.1] - 2026-12-04
 
 Fixes from #53 (engine-bugs-nov18), shipped to installed copies by this version bump.

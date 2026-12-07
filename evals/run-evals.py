@@ -24,7 +24,6 @@ fake server receives is logged and scored. Generation-1 order tool names stay de
 Usage:
   python evals/run-evals.py                              # T0 T1 T2 T2g T2u T5
   python evals/run-evals.py --probes T3 --analyze-symbol TITAN
-  python evals/run-evals.py --plugin-dir editions/lite
 """
 
 import argparse
@@ -111,8 +110,7 @@ def run_probe(prompt, plugin_dir, plugin_name, model, timeout, sandbox, web=Fals
         servers["portfolio-local"] = {"command": "node", "args": [str(local), "--folder", str(work), "--fake-collectors", str(data)],
                                       "env": {"PORTFOLIO_COPILOT_CONFIG_DIR": str(sandbox / "config")}}
     mcp.write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
-    settings = {"enabledPlugins": {"portfolio-copilot@portfolio-copilot-marketplace": False,
-                                   "portfolio-copilot-lite@portfolio-copilot-marketplace": False}}
+    settings = {"enabledPlugins": {"portfolio-copilot@portfolio-copilot-marketplace": False}}
     cmd = ["claude", "-p", "--output-format", "stream-json", "--verbose",
            "--plugin-dir", str(plugin_dir), "--settings", json.dumps(settings),
            "--mcp-config", str(mcp), "--strict-mcp-config",

@@ -17,9 +17,8 @@ In Claude Code or Claude Cowork:
 /plugin install portfolio-copilot@portfolio-copilot-marketplace
 ```
 
-Drafts-only edition: `/plugin install portfolio-copilot-lite@portfolio-copilot-marketplace`.
 
-Or download [`portfolio-copilot.plugin`](https://github.com/arunendapally/portfolio-copilot/raw/main/portfolio-copilot.plugin) (or [`-lite`](https://github.com/arunendapally/portfolio-copilot/raw/main/portfolio-copilot-lite.plugin)) and open it in the Claude desktop app. Needs Node 18 or later.
+Or download [`portfolio-copilot.plugin`](https://github.com/arunendapally/portfolio-copilot/raw/main/portfolio-copilot.plugin) and open it in the Claude desktop app. Needs Node 18 or later.
 
 Then say **"get started"** in a new chat.
 
@@ -119,7 +118,7 @@ node scripts/build.js
 python evals/run-evals.py
 ```
 
-Specs (Spec Kit) are in [`specs/001-v05-rebuild/`](specs/001-v05-rebuild/) and [`specs/002-guided-review/`](specs/002-guided-review/), the architecture review in [`docs/specs/architecture-review.md`](docs/specs/architecture-review.md), evals in [`evals/README.md`](evals/README.md), and the release checklist in [`docs/release.md`](docs/release.md). `editions/lite/` is generated; do not edit it.
+Specs (Spec Kit) are in [`specs/001-v05-rebuild/`](specs/001-v05-rebuild/) and [`specs/002-guided-review/`](specs/002-guided-review/), the architecture review in [`docs/specs/architecture-review.md`](docs/specs/architecture-review.md), evals in [`evals/README.md`](evals/README.md), and the release checklist in [`docs/release.md`](docs/release.md).
 
 ## License
 
