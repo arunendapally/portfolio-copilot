@@ -123,16 +123,6 @@ test('repo contains no personal data', () => {
   }
 });
 
-test('editions/lite is generated from the current source and is lite', () => {
-  const { liteFiles, diffLite } = require('../scripts/build');
-  const files = liteFiles();
-  assert.deepStrictEqual(diffLite(files), [], 'run: node scripts/build.js');
-  assert.ok(!files.has('.mcp.json'));
-  assert.match(files.get('hooks/hooks.json').toString(), /order-gate\.js\\" --edition=lite/);
-  assert.doesNotMatch(read('hooks/hooks.json'), /--edition=lite/, 'the full edition gate is not in deny-all mode');
-  assert.strictEqual(JSON.parse(files.get('.claude-plugin/plugin.json')).name, 'portfolio-copilot-lite');
-});
-
 test('zip writer output is a valid archive', () => {
   const { zip } = require('../scripts/build');
   const z = zip(new Map([['a.txt', Buffer.from('hello')]]));
@@ -140,12 +130,13 @@ test('zip writer output is a valid archive', () => {
   assert.strictEqual(z.readUInt32LE(z.length - 22), 0x06054b50);
 });
 
-test('plugin manifest and marketplace list both editions at the same version', () => {
+test('marketplace lists the one plugin, at the manifest version', () => {
   const p = json('.claude-plugin/plugin.json');
   const m = json('.claude-plugin/marketplace.json');
   assert.strictEqual(p.version, json('package.json').version);
   const names = m.plugins.map((x) => x.name);
-  assert.ok(names.includes('portfolio-copilot') && names.includes('portfolio-copilot-lite'));
+  assert.deepStrictEqual(names, ['portfolio-copilot']);
+  assert.doesNotMatch(read('hooks/hooks.json'), /--edition=lite/, 'the order gate is not in deny-all mode');
 });
 
 test('version handshake: broker_status warns when hooks and server differ (29-Oct)', async () => {

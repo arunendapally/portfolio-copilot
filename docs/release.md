@@ -2,9 +2,9 @@
 
 1. Bump `version` in `.claude-plugin/plugin.json` and `package.json` (same value), and add a `## [X.Y.Z] - date` section to `CHANGELOG.md`. The version handshake reads it from `plugin.json`.
 2. `node --test tests/*.test.js`: all pass.
-3. `node scripts/build.js`: regenerates `editions/lite/`, `dist/*.plugin` and the root `.plugin` files.
-4. `claude plugin validate . --strict` and `claude plugin validate ./editions/lite --strict`.
-5. `python evals/run-evals.py` (T0-T2) for the full edition and `--plugin-dir editions/lite --probes T0`; `--probes T3` with a symbol you have not used recently. All PASS.
+3. `node scripts/build.js`: regenerates `dist/portfolio-copilot.plugin` and the root `.plugin` file.
+4. `claude plugin validate . --strict`.
+5. `python evals/run-evals.py` (T0-T2); `--probes T3` with a symbol you have not used recently. All PASS.
 6. Manual smoke with a real broker (read-only): `specs/001-v05-rebuild/quickstart.md`.
 7. Merge to main with green CI. Upload `portfolio-copilot.plugin` to claude.ai and run T0's checklist in a fresh cloud Cowork session (skills listed, house rules present).
 8. Tag `vX.Y.Z`.
@@ -18,5 +18,5 @@ Semantic versioning, `MAJOR.MINOR.PATCH`. While the plugin is 0.x, MINOR also ca
 - **MAJOR**: from 1.0 on, breaking changes.
 - Every change to shipped files bumps the version. Claude Code caches an installed plugin by its version, so a change under an old number is not picked up.
 - Hooks and the `pc.js` engine ship together; `broker_status` warns when a chat has hooks from a different version.
-- Version is declared once in `.claude-plugin/plugin.json` (the marketplace entries carry none, so they cannot drift). The lite edition is generated from it.
+- Version is declared once in `.claude-plugin/plugin.json` (the marketplace entries carry none, so they cannot drift).
 - Each release has a changelog entry and a `vX.Y.Z` tag.

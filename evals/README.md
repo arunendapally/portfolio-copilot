@@ -15,17 +15,13 @@ node --test tests/*.test.js
 | `tests/gtt.test.js` | US3: every seeded issue found, crash test, live-price proximity, overrides, corporate actions, place-before-delete plans |
 | `tests/orders.test.js` | US4: approve-by-code, hash binding, expiry, fail-closed gate, field-by-field mismatch, lite has no execute |
 | `tests/plans.test.js` | US5-US7: basket, crash stage, rate map, profile validation, log size |
-| `tests/plugin.test.js` | US9: hooks shape, matcher vs every known tool name, zero deps, skill budgets, trigger phrases, **T9 policy lint**, no personal data, lite in sync |
+| `tests/plugin.test.js` | US9: hooks shape, matcher vs every known tool name, zero deps, skill budgets, trigger phrases, **T9 policy lint**, no personal data |
 | `tests/server.test.js` | MCP stdio protocol, real process, 150-holding performance and output-size budget |
 
 ## 2. Behavioural evals (model in the loop, before release)
 
 ```bash
 python evals/run-evals.py
-```
-
-```bash
-python evals/run-evals.py --plugin-dir editions/lite --probes T0
 ```
 
 ```bash

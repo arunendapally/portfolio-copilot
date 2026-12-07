@@ -139,9 +139,8 @@ test('IBKR Flex: request, then statement; positions, cash and the INR rate', asy
   assert.strictEqual(n, 2, 'it waited for the statement once');
 });
 
-test('the lite build contains no local/ files; the full build carries the local engine', () => {
+test('the build carries the local engine', () => {
   const build = require('../scripts/build');
-  assert.ok(![...build.liteFiles().keys()].some((f) => f.startsWith('local/')));
   assert.ok([...build.fullFiles().keys()].includes('local/server.js'));
 });
 

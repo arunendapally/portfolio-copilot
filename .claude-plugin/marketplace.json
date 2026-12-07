@@ -1,6 +1,6 @@
 {
   "name": "portfolio-copilot-marketplace",
-  "description": "portfolio-copilot plugins: full (approved-draft execution) and lite (drafts only) editions for DIY Indian investors.",
+  "description": "portfolio-copilot: analysis-and-drafting copilot for DIY Indian investors.",
   "owner": {
     "name": "Arun Kumar"
   },
@@ -9,11 +9,6 @@
       "name": "portfolio-copilot",
       "source": "./",
       "description": "Analysis-and-drafting copilot for DIY Indian investors: one connection per broker, deterministic portfolio checks and GTT audits, and orders only from drafts you approve with an inline Yes/No. Not investment advice."
-    },
-    {
-      "name": "portfolio-copilot-lite",
-      "source": "./editions/lite",
-      "description": "Same analysis and drafting, with no order execution at all: you enter every GTT plan and basket yourself. Not investment advice."
     }
   ]
 }
