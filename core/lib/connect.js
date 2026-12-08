@@ -10,7 +10,7 @@
 const session = require('./session');
 const inputs = require('./inputs');
 const toolmap = require('./brokers/toolmap');
-const { istStamp } = require('./format');
+const { istStamp, istDate } = require('./format');
 
 const SESSION_MAX_AGE_MS = 30 * 60 * 1000;
 // Statuses that end the connect loop: live, skipped, or a failure no login fixes.
@@ -42,7 +42,7 @@ function loginSteps(broker, profile, tools) {
     const ucc = (profile.brokers.kotak && profile.brokers.kotak.ucc) || '<your UCC>';
     return {
       next: [{ do: 'call', tool: fullName(tools, 'kotak', toolmap.loginCall('kotak').tool), args: { ucc }, why: 'start the Kotak Neo QR login' }],
-      manual: { broker, steps: ['Open the login link Kotak Neo returned', 'In the Kotak Neo app: Profile > Web Login > scan the QR', 'Say done; Claude validates the login and reads again'] },
+      manual: { broker, steps: ['Open the login link Kotak Neo returned', 'In the Kotak Neo app: Profile > Web Login > scan the QR', 'Say done; Claude validates the login with the sessionid it returned, then reads with the same sessionid'] },
     };
   }
   return {
@@ -69,6 +69,7 @@ function connectOne(broker, { tools, profile, now, unattended, row, fromCaptures
   }
 
   if (broker === 'ibkr') return connectIbkr({ tools, now, unattended, row, skip });
+  if (broker === 'kotak') return connectKotak({ tools, profile, now, unattended, row, skip });
 
   const r = inputs.pull(broker, profile, now);
   if (r.status === 'live') return { status: 'live', as_of: r.as_of, detail: '', next: [], manual: null };
@@ -76,6 +77,12 @@ function connectOne(broker, { tools, profile, now, unattended, row, fromCaptures
   // Generation-2 Kite says whether a read will renew the session; ask before reading.
   if (broker === 'kite' && row.generation === 2) {
     const s = kiteSession(now);
+    const signedOut = session.read('kite', 'session');
+    if (!s && signedOut && signedOut.login && now - new Date(signedOut.at) <= SESSION_MAX_AGE_MS) {
+      if (unattended) return skip('Kite wants a login', lastData(broker));
+      const l = loginSteps(broker, profile, tools);
+      return { status: 'needs_login', detail: 'the Kite MCP shows only its login tools: it wants a login', next: l.next, manual: l.manual };
+    }
     if (!s) {
       if (unattended) return skip(`not read in this chat: ${r.detail}`, r.as_of || lastData(broker));
       const sc = toolmap.sessionCall('kite', 2);
@@ -98,6 +105,53 @@ function connectOne(broker, { tools, profile, now, unattended, row, fromCaptures
   // not_connected (nothing read yet) or stale: make the reads.
   if (unattended) return skip(`${r.status.replace('_', ' ')}: ${r.detail}`, r.as_of || lastData(broker));
   return { status: r.status === 'stale' ? 'stale' : 'reading', detail: r.detail, next: readSteps(tools, broker, row), manual: null };
+}
+
+// Kotak reads need the sessionid of a validated QR login, and a read without one never says so
+// clearly. So: no session validated today means a login first, whatever was read before.
+const SID = '<sessionid from the login you validated>';
+function kotakSteps(tools, row, server, why) {
+  const pick = (bare) => (server ? tools.find((n) => n === `mcp__${server}__${bare}`) : null) || fullName(tools, 'kotak', bare);
+  return row.calls.filter((c) => c.required).map((c) => ({ do: 'call', tool: pick(c.tool), args: { ...c.args, sessionid: SID }, why: why || `read Kotak Neo ${c.cap}` }));
+}
+
+function connectKotak({ tools, profile, now, unattended, row, skip }) {
+  const r = inputs.pull('kotak', profile, now);
+  if (SETTLED.has(r.status) && r.status !== 'live') return { status: r.status, as_of: lastData('kotak'), detail: r.detail, next: [], manual: null };
+  const today = (rec) => rec && istDate(new Date(rec.at)) === istDate(now);
+  const valid = session.read('kotak', 'session');
+  const validated = today(valid) && valid.ok ? valid : null;
+  const link = session.read('kotak', 'login');
+  const linkOpen = today(link) && link.ok && (!valid || new Date(link.at) > new Date(valid.at)) ? link : null;
+  const failedReads = inputs.NEEDED.kotak.map((c) => session.read('kotak', c)).filter((x) => x && x.login);
+  const lastFail = failedReads.sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+
+  if (validated && !linkOpen) {
+    // Issue #52: the validate call said Success, yet reads after it say Session Expired.
+    if (lastFail && new Date(lastFail.at) >= new Date(validated.at)) {
+      const other = (lastFail.server && validated.server && lastFail.server !== validated.server) ? `the read went to ${lastFail.server}, the login to ${validated.server}`
+        : (lastFail.sid && validated.sid && lastFail.sid !== validated.sid) ? 'the read used a different sessionid from the one validated' : null;
+      if (other) {
+        if (unattended) return skip(`Kotak Neo read failed: ${other}`, lastData('kotak'));
+        return { status: 'reading', detail: `${other}: read again on the same server with the validated sessionid`, next: kotakSteps(tools, row, validated.server), manual: null };
+      }
+      return { status: 'outage', as_of: lastData('kotak'), detail: 'Kotak Neo validated the login but its reads still say the session expired (issue #52). Another QR login does not fix this: restart the Kotak Neo connector and log in once more, or skip kotak today', next: [], manual: null };
+    }
+    if (unattended) return skip(`Kotak Neo not read in this chat: ${r.detail}`, r.as_of || lastData('kotak'));
+    return { status: r.status === 'stale' ? 'stale' : 'reading', detail: 'Kotak Neo login validated: read with its sessionid', next: kotakSteps(tools, row, validated.server), manual: null };
+  }
+  if (unattended) return skip('Kotak Neo wants a login', lastData('kotak'));
+  if (linkOpen) {
+    const vt = toolmap.validateCall('kotak').tool;
+    const v = fullName(tools, 'kotak', vt);
+    return {
+      status: 'needs_login', detail: 'Kotak Neo login started: scan the QR, then validate it',
+      next: [{ do: 'call', tool: (link.server && tools.find((n) => n === `mcp__${link.server}__${vt}`)) || v, args: { sessionid: '<sessionid from that login>' }, why: 'after you say done: bind the scanned QR' }],
+      manual: { broker: 'kotak', steps: ['Open the login link Kotak Neo returned', 'In the Kotak Neo app: Profile > Web Login > scan the QR', 'Say done; Claude validates the login, then reads with the same sessionid'] },
+    };
+  }
+  const l = loginSteps('kotak', profile, tools);
+  return { status: 'needs_login', detail: inputs.loginHint('kotak'), next: l.next, manual: l.manual };
 }
 
 function connectIbkr({ tools, now, unattended, row, skip }) {
