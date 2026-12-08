@@ -6,8 +6,10 @@
 4. `claude plugin validate . --strict`.
 5. `python evals/run-evals.py` (T0-T2); `--probes T3` with a symbol you have not used recently. All PASS.
 6. Manual smoke with a real broker (read-only): `specs/001-v05-rebuild/quickstart.md`.
-7. Merge to main with green CI. Upload `portfolio-copilot.plugin` to claude.ai and run T0's checklist in a fresh cloud Cowork session (skills listed, house rules present).
-8. Tag `vX.Y.Z`.
+7. Merge to main with green CI. Tag `vX.Y.Z` on that commit and push the tag. The `release` workflow checks the tag against `plugin.json`, `package.json` and `CHANGELOG.md`, runs the tests, builds `portfolio-copilot.plugin` and attaches it to the GitHub Release `vX.Y.Z`.
+8. Download `portfolio-copilot.plugin` from that GitHub Release (never a local build) and upload it to claude.ai. In a fresh cloud Cowork session run T0's checklist:
+   - The `portfolio-copilot hooks:` line reads `version X.Y.Z`, the version just tagged. An older version means the upload did not take: the release is not done until it reads the new version.
+   - Skills listed, house rules present.
 
 ## Versioning policy
 
