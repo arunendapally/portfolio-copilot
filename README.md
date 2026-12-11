@@ -79,6 +79,7 @@ The plugin works on the broker MCPs you already have, in a plain claude.ai chat 
 1. **Orders only from approved drafts.**
    - A `PostToolUse` hook records an approval only from your own click ("Yes, place D7K2") in an inline question listing the draft. The approval is bound to a hash of the draft.
    - A `PreToolUse` hook lets a broker write call through only if its arguments match a row of an approved draft exactly, and only once per row. Anything else is blocked, as are approval questions sent with their answers already filled in. Fails closed. Drafts and approvals live in the same chat as the calls, so there is nothing to approve across machines.
+   - Chats with no inline question (Claude Duet, other cloud chats): a Kite order (place, modify or cancel an order, not a GTT) also passes when its arguments match a row of a draft the engine made in the last 24 hours and the call carries `approval_method: "browser"`. Kite then places nothing until you sign in on its approval page and approve that exact order there; `auto`, which can use a saved future-orders permission and skip that page, is denied. Each row still runs once, whichever way it was approved. GTT plans, first-generation Kite tools and IBKR still need the inline click.
    - The lite edition's gate denies every broker write.
    - Approvals and used-row markers are kept outside your investor folder, in the per-machine folder `~/.portfolio-copilot/`, sealed with a key only the hooks read. A state guard hook blocks file and shell tools from writing drafts and from touching that per-machine folder.
    - Limit: if a Kite MCP delete fails, the skill deletes the approved ids in Kite web in your logged-in tab. A hook cannot see browser clicks, so that step is checked by the skill (planned count) and by the audit that follows.
@@ -87,6 +88,16 @@ The plugin works on the broker MCPs you already have, in a plain claude.ai chat 
 4. **Analysis audit**: the fundamentals-analyst output is checked for sourced numbers and no buy/sell language. A blocked primary source is reported in a fixed `Data gaps` line and marks the analysis PARTIAL.
 
    In cloud sessions the analyst's web fetches ask for permission and can time out. Allow its sources once in your Claude settings (`permissions.allow`): `WebFetch(domain:www.screener.in)`, `WebFetch(domain:www.nseindia.com)`, `WebFetch(domain:www.bseindia.com)`, `WebFetch(domain:www.morningstar.in)`.
+
+## Claude Duet and other cloud chats
+
+The engine needs your investor folder (`profile.json`; drafts refuse without it). A cloud chat does not see your computer, so give it a copy:
+
+1. On your computer: `state_export` with `out` set to a file (profile, last two snapshots, open drafts, today's runs, journal tail, log).
+2. Attach that file in the chat and ask Claude to restore it with `state_import` into a folder that lasts (in Claude Duet, one under `/mnt/project-files/`), and to use that folder as `--folder`.
+3. Before you finish, `state_writeback` lists the files that changed, to copy back to your computer.
+
+Orders there use Kite's approval page (see Guardrails 1). Used-row markers live in the chat's own per-machine folder, which a cloud chat can lose when it restarts; Kite's page still asks you to approve every order.
 
 ## Local engine (optional)
 

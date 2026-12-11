@@ -3,7 +3,8 @@
 // PreToolUse: deterministic order gate for the brokers' own MCP tools. Every tool of a broker
 // reaches this script; the tool map says what it is. A write passes only when its tool and
 // arguments (mode included) match a row of a draft the investor approved, and each row passes
-// once. A tool the map does not know is denied on brokers that can take orders. No model
+// once. The approval is the investor's inline click, or, for a Kite order sent with
+// approval_method "browser", their approval on Kite's own page (chats with no inline question). A tool the map does not know is denied on brokers that can take orders. No model
 // judgment. Any internal error denies (fail closed).
 
 const drafts = require('../core/lib/drafts');
@@ -66,10 +67,41 @@ function decide(input, folders, now = new Date(), opts = {}) {
   if (opts.edition === 'lite') return { allow: false, reason: `Blocked ${tool}: the lite edition never places or changes orders. Draft the plan and enter it at the broker yourself.` };
 
   const name = r.tool;
-  let usedBefore = null;
   const open = [];
+  const byClick = claimMatch(folders, (f) => drafts.approvedDrafts(f, now), name, args, open);
+  if (byClick.allow) return { allow: true };
+  let usedBefore = byClick.usedBefore;
+  // No inline click: Kite's own approval page is the yes, for a row the engine drafted.
+  if (kiteReviews(r, args)) {
+    const byKite = claimMatch(folders, (f) => drafts.openDrafts(f, now), name, args, []);
+    if (byKite.allow) return { allow: true };
+    usedBefore = usedBefore || byKite.usedBefore;
+  }
+  if (usedBefore) return { allow: false, reason: `Blocked ${tool}: it matches ${usedBefore}, which was already used once. Each approved row runs one time.` };
+  const kiteRoute = isKiteOrder(r) ? ' Where the inline question is not available, make the call with approval_method "browser" so the investor approves it on Kite\'s own page.' : '';
+  return {
+    allow: false,
+    reason: `Blocked ${tool}: its arguments do not match any row of a draft the investor approved. Create a draft (draft_gtt_plan / draft_basket / draft_orders), show it, and ask with the inline Yes/No question.${kiteRoute}${open.length ? ` Open approved rows: ${open.slice(0, 5).join(' | ')}` : ''}`,
+  };
+}
+
+// Kite's second-generation orders tool reviews place, modify and cancel on its own approval page.
+// GTTs and first-generation tools have no such page.
+function isKiteOrder(r) {
+  return r.broker === 'kite' && r.generation === 2 && r.tool === 'orders' && ['place', 'modify', 'cancel'].includes(r.mode);
+}
+
+// Only "browser" always shows Kite's page: "auto" can use a saved future-orders permission and skip it.
+function kiteReviews(r, args) {
+  return isKiteOrder(r) && args.approval_method === 'browser';
+}
+
+// Claims the first unused row of the listed drafts that matches the call. A row used before
+// (through either route) is reported, never claimed again.
+function claimMatch(folders, list, name, args, open) {
+  let usedBefore = null;
   for (const f of folders) {
-    for (const d of drafts.approvedDrafts(f, now)) {
+    for (const d of list(f)) {
       for (let i = 0; i < d.rows.length; i++) {
         const row = d.rows[i];
         if (row.tool !== name) continue;
@@ -82,11 +114,7 @@ function decide(input, folders, now = new Date(), opts = {}) {
       }
     }
   }
-  if (usedBefore) return { allow: false, reason: `Blocked ${tool}: it matches ${usedBefore}, which was already used once. Each approved row runs one time.` };
-  return {
-    allow: false,
-    reason: `Blocked ${tool}: its arguments do not match any row of a draft the investor approved. Create a draft (draft_gtt_plan / draft_basket / draft_orders), show it, and ask with the inline Yes/No question.${open.length ? ` Open approved rows: ${open.slice(0, 5).join(' | ')}` : ''}`,
-  };
+  return { allow: false, usedBefore };
 }
 
 if (require.main === module) {

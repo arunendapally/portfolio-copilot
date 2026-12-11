@@ -260,6 +260,13 @@ function callsBlock(d) {
     .concat(d.rows.map((r) => `${r.step}. ${r.tool} ${JSON.stringify(r.args)}`)).join('\n');
 }
 
+// Kite reviews its orders on its own approval page, so a chat with no inline question can use that
+// page as the investor's yes (the order gate allows it once per drafted row). GTTs have no such page.
+function kiteRouteText(d) {
+  if (!d.rows.some((r) => r.tool === 'orders' && ['place', 'modify', 'cancel'].includes(r.args && r.args.mode))) return '';
+  return '\n\nNo inline question in this chat (Claude Duet and other chats without AskUserQuestion)? Skip the question and make each Kite orders call below with "approval_method":"browser" added and nothing else changed. Kite then answers approval_required with an approval_url and places nothing yet: share the link; the investor signs in to Kite and approves the exact order there. Check the result with orders mode approval_status and its approval_id. Never use "auto" or the future-orders permission, and never open or approve the link yourself.';
+}
+
 function planText(d, ctx, notes = []) {
   const rows = d.rows.map((r) => r.action === 'place'
     ? [r.step, 'PLACE', r.symbol, r.args.trigger_type, r.args.trigger_type === 'two-leg' ? `${r.args.lower_trigger_value} / ${r.args.upper_trigger_value}` : r.args.trigger_value, r.args.trigger_type === 'two-leg' ? r.args.lower_quantity : r.args.quantity, r.reason]
@@ -341,7 +348,7 @@ async function draftBasket(args, ctx) {
   if (b.missing_prices.length) L.push(`No live price for: ${b.missing_prices.join(', ')} (not included). Call the Kite MCP ${toolmap.show(toolmap.ltpCall('kite', gen, b.missing_prices.map((x) => `NSE:${x}`)))} and draft again.`);
   L.push(ctx.edition === 'lite'
     ? '\nEnter in Kite web: Orders > Baskets > New basket, add each row with type LIMIT at the price shown. Review and press Execute yourself.'
-    : `\nTo execute: ask the investor with AskUserQuestion. Header "${d.code}"; question naming ${d.code} with one line per row above; options in this order: "No, don't place", then "Yes, place ${d.code}". Never pre-fill answers. After Yes, make the Kite MCP calls below, once per row, with exactly these arguments (the order gate allows each once). If the broker answers that the order needs its own approval, show its approval link or step to the investor and wait; never approve it yourself. Then read orders again to confirm, and run gtt_audit: new shares need a GTT.\n\n${callsBlock(d)}`);
+    : `\nTo execute: ask the investor with AskUserQuestion. Header "${d.code}"; question naming ${d.code} with one line per row above; options in this order: "No, don't place", then "Yes, place ${d.code}". Never pre-fill answers. After Yes, make the Kite MCP calls below, once per row, with exactly these arguments (the order gate allows each once). If the broker answers that the order needs its own approval, show its approval link or step to the investor and wait; never approve it yourself. Then read orders again to confirm, and run gtt_audit: new shares need a GTT.${kiteRouteText(d)}\n\n${callsBlock(d)}`);
   return { ok: true, code: d.code, total: b.total, conflicts: b.conflicts, text: L.join('\n') };
 }
 
@@ -862,7 +869,7 @@ async function draftOrders(args, ctx) {
   const d = drafts.create(args.folder, 'orders', rows, { label: args.label || 'orders' });
   const how = ctx.edition === 'lite'
     ? 'Enter these at the broker yourself.'
-    : `To execute: ask the investor with AskUserQuestion. Header "${d.code}"; question naming ${d.code} with one line per row above; options in this order: "No, don't place", then "Yes, place ${d.code}". Never pre-fill answers. After Yes, make the calls below. If the broker answers that a call needs its own approval, show its approval link or step to the investor and wait; never approve it yourself.\n\n${callsBlock(d)}`;
+    : `To execute: ask the investor with AskUserQuestion. Header "${d.code}"; question naming ${d.code} with one line per row above; options in this order: "No, don't place", then "Yes, place ${d.code}". Never pre-fill answers. After Yes, make the calls below. If the broker answers that a call needs its own approval, show its approval link or step to the investor and wait; never approve it yourself.${kiteRouteText(d)}\n\n${callsBlock(d)}`;
   return { ok: true, code: d.code, rows: rows.length, text: [`**Order draft ${d.code}** · ${d.label}`, table(['#', 'Tool', 'Symbol', 'Arguments', 'Why'], rows.map((r) => [r.step, r.tool, r.symbol, JSON.stringify(r.args), r.reason])), `\n${how}`].join('\n') };
 }
 
