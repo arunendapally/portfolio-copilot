@@ -1,0 +1,45 @@
+name: release
+
+# On a vX.Y.Z tag: check the tag matches the manifests, test, build the bundle and attach it to
+# the GitHub Release, so the file uploaded to claude.ai always comes from the tag.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag matches plugin.json, package.json and CHANGELOG.md
+        shell: bash
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          plugin=$(node -p "require('./.claude-plugin/plugin.json').version")
+          pkg=$(node -p "require('./package.json').version")
+          if [ "$plugin" != "$want" ] || [ "$pkg" != "$want" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but plugin.json $plugin, package.json $pkg"; exit 1
+          fi
+          grep -q "^## \[$want\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no [$want] section"; exit 1; }
+      - name: Tests
+        run: node --test tests/*.test.js
+      - name: Build
+        run: node scripts/build.js
+      - name: Attach portfolio-copilot.plugin to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          awk -v v="$want" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/portfolio-copilot.plugin --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/portfolio-copilot.plugin --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
