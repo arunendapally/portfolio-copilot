@@ -12,5 +12,39 @@
   "gates": {},
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-11T04:28:20.158Z"
+  "updatedAt": "2026-12-11T04:30:30.519Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "31f6406",
+    "files": {
+      "tests/kite-approval.test.js": "1e30f86d08518cd7"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-11T04:30:17.555Z"
+  },
+  "lock": {
+    "files": {
+      "tests/kite-approval.test.js": "1e30f86d08518cd7"
+    },
+    "at": "2026-12-11T04:30:17.555Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 302,
+      "at": "2026-12-11T04:30:22.027Z",
+      "tree": "41fcf4628e44fbb6",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 302,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "31f6406e50813852e0080ac29214626e66190e20",
+  "lastPacketHead": "e602b2c",
+  "ledgerIds": []
 }
