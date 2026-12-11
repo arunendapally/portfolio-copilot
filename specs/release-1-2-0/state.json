@@ -1,29 +1,73 @@
 {
   "feature": "release-1-2-0",
   "lane": "task",
-  "stage": 4,
+  "stage": 5,
   "branch": "task/release-1-2-0",
   "createdAt": "2026-12-11T10:08:04.361Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-11T10:08:04.361Z"
+      "enteredAt": "2026-12-11T10:08:04.361Z",
+      "leftAt": "2026-12-11T10:09:33.157Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-11T10:09:33.157Z",
+      "leftAt": "2026-12-11T10:09:33.434Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-11T10:09:33.130Z",
+      "approvedAt": "2026-12-11T10:09:33.130Z",
+      "auto": true,
+      "fingerprint": "983d4c376a211e65"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-11T10:09:33.382Z",
+      "approvedAt": "2026-12-11T10:09:33.382Z",
+      "auto": true,
+      "fingerprint": "983d4c376a211e65"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-11T10:08:10.484Z",
+  "updatedAt": "2026-12-11T10:09:33.434Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 307,
-      "at": "2026-12-11T10:08:10.455Z",
-      "tree": "00b8672f47456488",
+      "at": "2026-12-11T10:09:32.975Z",
+      "tree": "96bfb0660abe3dc1",
       "runs": 1,
       "runtime": "v22.23.5"
     }
   },
   "baseline": 307,
   "baselineRuntime": "v22.23.5",
-  "proofBase": "9e8b59384a44217930db48e591f8d9dead7063a7"
+  "proofBase": "9e8b59384a44217930db48e591f8d9dead7063a7",
+  "sizeChecked": 4,
+  "riskTier": "medium",
+  "lastPacketHead": "bcff313",
+  "ledgerIds": [],
+  "reviewedSha": "bcff3136b430c73e5e8a8825f7e87c95c64a6302",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md",
+    "package.json",
+    "portfolio-copilot.plugin",
+    "specs/release-1-2-0/state.json",
+    "specs/release-1-2-0/task.md",
+    "specs/release-1-2-0/review-packet.md",
+    "specs/release-1-2-0/review.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "9c7bca68373bb84f",
+    "CHANGELOG.md": "89bcdcabcfcd26cb",
+    "package.json": "cd1a9f00f493d74a",
+    "portfolio-copilot.plugin": "79402611d66deaf3"
+  },
+  "closedAt": "2026-12-11T10:09:33.434Z"
 }
