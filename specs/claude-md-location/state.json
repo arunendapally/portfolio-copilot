@@ -1,0 +1,29 @@
+{
+  "feature": "claude-md-location",
+  "lane": "task",
+  "stage": 4,
+  "branch": "task/claude-md-location",
+  "createdAt": "2026-12-11T04:35:54.160Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-11T04:35:54.160Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-11T04:35:59.132Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 298,
+      "at": "2026-12-11T04:35:59.101Z",
+      "tree": "19c430a35d8bf701",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 298,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "db579744b628b8c3123df32772c715fcd5ec46d1"
+}
