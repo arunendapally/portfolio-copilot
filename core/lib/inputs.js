@@ -32,8 +32,15 @@ function hint(name, caps) {
 }
 const LOGIN_HINT = {
   kite: 'Kite wants a login: call the Kite MCP login tool (session status on the newer tools) and show its link; say done after',
-  kotak: 'Kotak Neo wants a login: start the Kotak Neo QR login with your UCC, scan the QR, then validate it',
 };
+// Kotak's QR login, every step in order, named by the tool map.
+function loginHint(name) {
+  if (name !== 'kotak') return LOGIN_HINT[name];
+  const login = toolmap.loginCall('kotak').tool;
+  const validate = toolmap.validateCall('kotak').tool;
+  const reads = toolmap.readCalls('kotak').filter((c) => c.required).map((c) => c.tool).join(', ');
+  return `Kotak Neo wants a login: call ${login} with your UCC, scan the QR in the Kotak Neo app (Profile > Web Login), say done, then ${validate} with the sessionid from that ${login}, then the reads (${reads}) with that same sessionid`;
+}
 
 // Kotak's hosted server returns the CSV as a JSON string literal, or rows as objects.
 function holdingsFrom(text, profile) {
@@ -79,7 +86,7 @@ function pull(name, profile, now = new Date()) {
   const changed = recs.filter(([, r]) => r && r.tools_changed);
   if (changed.length) return { status: 'tools_changed', detail: `the ${MCP_NAME[name]} MCP no longer has ${changed.map(([, r]) => r.tool.split('__').pop()).join(', ')}: its tools were renamed. Run the doctor command for the calls to make now` };
   const login = recs.find(([, r]) => r && r.login);
-  if (login) return { status: 'needs_login', detail: LOGIN_HINT[name] };
+  if (login) return { status: 'needs_login', detail: loginHint(name) };
   const bad = recs.find(([, r]) => r && !r.ok);
   if (bad) return { status: 'outage', detail: `${bad[0]} failed (${bad[1].text.slice(0, 120)}). Not a login problem: do not log in again, retry later` };
   if (missing.length) return { status: 'not_connected', detail: `missing ${missing.join(', ')}: ${hint(name, missing)}` };
@@ -121,4 +128,4 @@ function ltp() {
   return out;
 }
 
-module.exports = { MAX_AGE_MS, NEEDED, OPTIONAL, pull, ltp, holdingsFrom, cashFrom, hint, genOf };
+module.exports = { MAX_AGE_MS, NEEDED, OPTIONAL, loginHint, pull, ltp, holdingsFrom, cashFrom, hint, genOf };

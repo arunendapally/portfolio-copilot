@@ -58,11 +58,76 @@ test('a login is asked only after a read failed with a login error, and all manu
   assert.match(r.text, /Needs you, all at once/);
 });
 
-test('Kotak with nothing read yet gets its reads, not a login', async () => {
+test('Kotak with no session validated asks for the QR login with every step, not reads', async () => {
   const folder = setup({ kite: { enabled: false }, kotak: { enabled: true, ucc: 'UCC1' } });
-  const r = await callTool('connect', { folder, tools: KOTAK }, ctx());
-  assert.deepStrictEqual(r.next.map((s) => s.tool), ['mcp__kotak__get_holdings', 'mcp__kotak__get_limits']);
-  assert.deepStrictEqual(r.manual, []);
+  const r = await callTool('broker_status', { folder, tools: KOTAK }, ctx());
+  assert.strictEqual(r.brokers.kotak.status, 'needs_login');
+  assert.deepStrictEqual(r.next, [{ do: 'call', tool: 'mcp__kotak__get_login', args: { ucc: 'UCC1' }, why: 'start the Kotak Neo QR login' }]);
+  assert.match(r.brokers.kotak.detail, /get_login with your UCC.*scan the QR.*validate_login with the sessionid.*get_holdings, get_limits/);
+  assert.strictEqual(r.manual.length, 1);
+});
+
+test('Kotak login walks get_login, validate_login, then reads with the same sessionid on the same server', async () => {
+  const session = require('../core/lib/session');
+  const folder = setup({ kite: { enabled: false }, kotak: { enabled: true, ucc: 'UCC1' } });
+  hook('mcp__kotak__get_login', { ucc: 'UCC1' }, { sessionid: 'SECRET-SID', link: 'https://example.invalid/qr' });
+  const a = await callTool('connect', { folder, tools: KOTAK }, ctx());
+  assert.strictEqual(a.brokers.kotak.status, 'needs_login');
+  assert.deepStrictEqual(a.next.map((s) => s.tool), ['mcp__kotak__validate_login']);
+  assert.doesNotMatch(JSON.stringify(session.read('kotak', 'login')), /SECRET-SID/, 'the session id is never stored');
+  hook('mcp__kotak__validate_login', { sessionid: 'SECRET-SID' }, 'Success', '2026-11-16T05:01:00Z');
+  assert.doesNotMatch(JSON.stringify(session.read('kotak', 'session')), /SECRET-SID/);
+  const b = await callTool('connect', { folder, tools: KOTAK }, ctx('2026-11-16T05:02:00Z'));
+  assert.deepStrictEqual(b.next.map((s) => s.tool), ['mcp__kotak__get_holdings', 'mcp__kotak__get_limits']);
+  assert.ok(b.next.every((s) => /sessionid/.test(s.args.sessionid)));
+  assert.deepStrictEqual(b.manual, []);
+});
+
+test('issue #52: reads saying Session Expired right after a validated login are not another login', async () => {
+  const folder = setup({ kite: { enabled: false }, kotak: { enabled: true, ucc: 'UCC1' } });
+  hook('mcp__kotak__get_login', { ucc: 'UCC1' }, { ok: true }, '2026-11-16T04:59:00Z');
+  hook('mcp__kotak__validate_login', { sessionid: 'S1' }, 'Success', '2026-11-16T05:00:00Z');
+  hook('mcp__kotak__get_holdings', { sessionid: 'S1' }, 'Session Expired, Please login again.', '2026-11-16T05:01:00Z', true);
+  const same = await callTool('connect', { folder, tools: KOTAK }, ctx('2026-11-16T05:02:00Z'));
+  assert.strictEqual(same.brokers.kotak.status, 'outage');
+  assert.match(same.brokers.kotak.detail, /#52/);
+  assert.ok(same.next.every((s) => !/get_login/.test(s.tool)));
+  assert.strictEqual(same.ready, true);
+  hook('mcp__kotak__get_holdings', { sessionid: 'OLD' }, 'Session Expired, Please login again.', '2026-11-16T05:03:00Z', true);
+  const other = await callTool('connect', { folder, tools: KOTAK }, ctx('2026-11-16T05:04:00Z'));
+  assert.strictEqual(other.brokers.kotak.status, 'reading');
+  assert.match(other.brokers.kotak.detail, /different sessionid/);
+});
+
+test('issue #52: a read sent to the other Kotak server is re-read on the server that was validated', async () => {
+  const folder = setup({ kite: { enabled: false }, kotak: { enabled: true, ucc: 'UCC1' } });
+  const both = [...KOTAK, 'mcp__kotak-neo__get_login', 'mcp__kotak-neo__validate_login', 'mcp__kotak-neo__get_holdings', 'mcp__kotak-neo__get_limits'];
+  hook('mcp__kotak-neo__validate_login', { sessionid: 'S1' }, 'Success', '2026-11-16T05:00:00Z');
+  hook('mcp__kotak__get_holdings', { sessionid: 'S1' }, 'Session Expired, Please login again.', '2026-11-16T05:01:00Z', true);
+  const r = await callTool('connect', { folder, tools: both }, ctx('2026-11-16T05:02:00Z'));
+  assert.strictEqual(r.brokers.kotak.status, 'reading');
+  assert.deepStrictEqual(r.next.map((s) => s.tool), ['mcp__kotak-neo__get_holdings', 'mcp__kotak-neo__get_limits']);
+});
+
+test('a fresh logged-out chat is told to log in to both brokers', async () => {
+  const folder = setup();
+  const a = await callTool('broker_status', { folder, tools: [...KITE, ...KOTAK] }, ctx());
+  assert.strictEqual(a.brokers.kotak.status, 'needs_login');
+  hook('mcp__kite__session', { mode: 'status' }, 'Error: unknown tool "session"', NOW, true);
+  const b = await callTool('broker_status', { folder, tools: [...KITE, ...KOTAK] }, ctx());
+  assert.strictEqual(b.brokers.kite.status, 'needs_login');
+  assert.strictEqual(b.brokers.kotak.status, 'needs_login');
+  assert.deepStrictEqual(b.manual.map((m) => m.broker), ['kite', 'kotak']);
+  assert.doesNotMatch(b.text, /outage|tools changed/i);
+});
+
+test('the Kite MCP calling a current tool unknown is a login, not an outage or a rename', async () => {
+  const folder = setup({ kite: { enabled: true } });
+  hook('mcp__kite__session', { mode: 'status' }, g2('session-ok.json'));
+  hook('mcp__kite__portfolio', { mode: 'holdings', type: 'full', limit: 500 }, 'unknown tool "portfolio"', NOW, true);
+  const r = await callTool('connect', { folder, tools: KITE }, ctx());
+  assert.strictEqual(r.brokers.kite.status, 'needs_login');
+  assert.strictEqual(r.ready, false);
 });
 
 test('skip carries the broker with the age of its last data', async () => {

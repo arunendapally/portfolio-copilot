@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
 
 ## [Unreleased]
 
+### Fixed
+- `broker_status` and `connect` ask for the Kotak Neo QR login when Kotak is enabled and no login was validated today, with every step in order: get_login with the UCC, scan the QR, validate_login with that sessionid, then the reads with the same sessionid. Before, they asked for reads that cannot work without a session.
+- The Kite MCP calling one of its current tools `unknown tool` (it shows only its login tools until signed in) is a login request, not an outage or a rename. An older-generation name that is unknown is still `tools_changed`.
+- Issue #52: reads that say Session Expired right after a validated Kotak login are no longer sent back to another QR login. A read that went to the other Kotak server, or used a different sessionid, is read again on the validated server; otherwise it is reported as an outage. The session id is never stored, only a short hash to match reads to the login.
+
 ### Removed
 - The lite edition (`portfolio-copilot-lite`): its marketplace entry, `editions/lite/` and `portfolio-copilot-lite.plugin`. claude.ai skipped the whole marketplace because `editions/lite/.claude-plugin/plugin.json` sat inside the full plugin's root.
 

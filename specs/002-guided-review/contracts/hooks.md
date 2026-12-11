@@ -56,7 +56,7 @@ session.record(r, tool_response | error, now, tool_input)
 
 - `partial` is true when the parsed payload has `pagination.has_more === true`, or `tool_input.from > 0`, or `pagination.returned < pagination.total`.
 - `ltp` merges with the earlier record as today.
-- A failure whose text matches `unknown tool` sets `"tools_changed": true`; `inputs.pull` maps that to status `tools changed`.
+- A failure whose text matches `unknown tool` sets `"tools_changed": true`; `inputs.pull` maps that to status `tools changed`. Exception: an `unknown tool` failure from a current-generation Kite tool sets `"login": true`, because the Kite MCP shows only its login tools until signed in.
 
 Never blocks, never calls a broker.
 

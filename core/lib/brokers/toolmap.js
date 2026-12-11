@@ -118,6 +118,9 @@ const SESSION = { kite: { 2: ['session', { mode: 'status' }] } };
 const LOGIN = { kotak: { 1: ['get_login', {}] } };
 function sessionCall(broker, gen) { const e = (SESSION[broker] || {})[gen]; return e ? { tool: e[0], args: { ...e[1] } } : null; }
 function loginCall(broker, gen = 1) { const e = (LOGIN[broker] || {})[gen]; return e ? { tool: e[0], args: { ...e[1] } } : null; }
+// The step that binds a started login (Kotak's QR), after the investor says done.
+const VALIDATE = { kotak: { 1: ['validate_login', {}] } };
+function validateCall(broker, gen = 1) { const e = (VALIDATE[broker] || {})[gen]; return e ? { tool: e[0], args: { ...e[1] } } : null; }
 
 const LTP = { kite: { 1: ['get_ltp', {}], 2: ['market', { mode: 'ltp' }] } };
 
@@ -234,4 +237,4 @@ function doctor(present, profile) {
   });
 }
 
-module.exports = { BROKERS, ROWS, resolve, writeCall, readCalls, sessionCall, loginCall, ltpCall, generation, doctor, show, known };
+module.exports = { BROKERS, ROWS, resolve, writeCall, readCalls, sessionCall, loginCall, validateCall, ltpCall, generation, doctor, show, known };
