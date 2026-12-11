@@ -1,0 +1,16 @@
+{
+  "feature": "duet-kite-approval",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "bug/duet-kite-approval",
+  "createdAt": "2026-12-11T04:28:20.156Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-11T04:28:20.156Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-11T04:28:20.158Z"
+}
