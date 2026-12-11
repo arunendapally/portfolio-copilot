@@ -12,7 +12,7 @@
   "gates": {},
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-11T04:30:30.519Z",
+  "updatedAt": "2026-12-11T04:42:34.695Z",
   "proof": {
     "ok": true,
     "problems": [],
@@ -35,14 +35,14 @@
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 302,
-      "at": "2026-12-11T04:30:22.027Z",
-      "tree": "41fcf4628e44fbb6",
+      "count": 307,
+      "at": "2026-12-11T04:42:34.659Z",
+      "tree": "3036a6f48c97361d",
       "runs": 1,
       "runtime": "v22.23.5"
     }
   },
-  "baseline": 302,
+  "baseline": 307,
   "baselineRuntime": "v22.23.5",
   "proofBase": "31f6406e50813852e0080ac29214626e66190e20",
   "lastPacketHead": "e602b2c",
