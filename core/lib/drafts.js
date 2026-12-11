@@ -91,4 +91,13 @@ function approvedDrafts(folder, now = new Date()) {
   return names.map((f) => verify(folder, f.slice(0, -5), now)).filter((v) => v.ok).map((v) => v.draft);
 }
 
-module.exports = { CODE_RE, YES_RE, create, load, save, approve, verify, approvedDrafts, hashRows, draftsDir, claimRow, rowUsed };
+// Drafts as the engine wrote them, approved or not, under 24 h old: what a broker's own approval
+// page may confirm (Kite's, in a chat with no inline question). Rows changed since creation do not count.
+function openDrafts(folder, now = new Date()) {
+  let names = [];
+  try { names = fs.readdirSync(draftsDir(folder)).filter((f) => f.endsWith('.json')); } catch { return []; }
+  return names.map((f) => load(folder, f.slice(0, -5)))
+    .filter((d) => d && Array.isArray(d.rows) && d.created_hash === hashRows(d.rows) && now - new Date(d.created_at) <= TTL_MS);
+}
+
+module.exports = { CODE_RE, YES_RE, create, load, save, approve, verify, approvedDrafts, openDrafts, hashRows, draftsDir, claimRow, rowUsed };

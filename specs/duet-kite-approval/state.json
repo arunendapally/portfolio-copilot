@@ -1,0 +1,50 @@
+{
+  "feature": "duet-kite-approval",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "bug/duet-kite-approval",
+  "createdAt": "2026-12-11T04:28:20.156Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-11T04:28:20.156Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-11T04:42:34.695Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "31f6406",
+    "files": {
+      "tests/kite-approval.test.js": "1e30f86d08518cd7"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-11T04:30:17.555Z"
+  },
+  "lock": {
+    "files": {
+      "tests/kite-approval.test.js": "1e30f86d08518cd7"
+    },
+    "at": "2026-12-11T04:30:17.555Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 307,
+      "at": "2026-12-11T04:42:34.659Z",
+      "tree": "3036a6f48c97361d",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 307,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "31f6406e50813852e0080ac29214626e66190e20",
+  "lastPacketHead": "e602b2c",
+  "ledgerIds": []
+}
