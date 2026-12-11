@@ -1,5 +1,10 @@
 <!--
 Sync Impact Report
+- Version change: 2.0.0 -> 2.1.0 (2026-12-11, spec duet-kite-approval; decided by the investor 11-Dec-2026)
+- Principle expanded: I. Plugin Drafts, User Executes now names Kite's own approval page as an
+  approval of the exact order (MINOR: guidance added, no principle removed)
+- Templates: unchanged. Deferred TODOs: none
+Previous report:
 - Version change: 1.0.0 -> 2.0.0 (2026-11-18, spec 002 T082; approved by the investor 18-Nov-2026)
 - Principle redefined: IV. One Connection Per Broker -> One Chat Connection Per Broker, plus
   at most one read-only local collector per broker (MAJOR: a principle redefined)
@@ -29,6 +34,10 @@ Previous report:
   specific order. A blanket "yes" does not count.
 - Order safety MUST be enforced in code: a PreToolUse command hook allows an order tool call
   only if it matches an approved draft exactly. A model-judged prompt hook is a fallback only.
+- Kite's own approval page counts as that approval. The hook may allow a Kite order call that
+  matches an unexpired engine draft row exactly and asks for "browser" approval, never "auto";
+  Kite places nothing until the user approves that exact order on its page. This route is open
+  in every chat, Claude Code included (decided by the investor 11-Dec-2026).
 - The default output for any action is a draft (GTT plan, basket row list) the user executes.
   The lite edition has no execution path at all.
 
@@ -136,4 +145,4 @@ Rationale: v0.4.0 shipped a hooks.json that disabled every guardrail.
   Unjustified violations block the PR.
 - Runtime house rules (`context/house-rules.md`) MUST stay consistent with Principles I-III.
 
-**Version**: 2.0.0 | **Ratified**: 2026-10-14 | **Last Amended**: 2026-11-18
+**Version**: 2.1.0 | **Ratified**: 2026-10-14 | **Last Amended**: 2026-12-11
