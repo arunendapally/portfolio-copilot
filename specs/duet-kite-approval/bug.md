@@ -21,7 +21,7 @@ core/lib/drafts.js: openDrafts lists drafts as the engine wrote them (rows hash 
 ## Test results
 
 Repro: tests/kite-approval.test.js, 4 of 9 tests red on the base (31f6406), all 9 green on this commit; `sdlc proof duet-kite-approval --files tests/kite-approval.test.js` passed against 31f6406; the other 5 are guards (changed fields, 24-hour expiry, edited draft, GTT, gen-1 and IBKR stay click-only, lite)
-Suite: 302 passed, 0 failed, 0 skipped (baseline 293 on 31f6406), `node --test tests/*.test.js`
+Suite: 307 passed, 0 failed, 0 skipped after merging main (302 before; baseline 293 on 31f6406), `node --test tests/*.test.js`
 Gate: green, PR size 66 of 200 code lines (sdlc gate duet-kite-approval)
 Build: `node scripts/build.js` rebuilt portfolio-copilot.plugin; `--check` up to date
 Removed, skipped or quarantined: none
@@ -29,8 +29,8 @@ Removed, skipped or quarantined: none
 ## Pre-review
 
 Risk: high, because hooks/order-gate.js is the order safety gate for real money, though not a path the risk list names
-Open findings: 0 (nits left open: F1, F4)
-Look here first: hooks/order-gate.js:75 (F1: the Kite route also works in Claude Code, where a model could skip the inline question; keep it open everywhere?), .specify/memory/constitution.md:30 (F4: amend Principle I to name Kite's approval page as an approval?)
+Open findings: 0 (F1 kept open everywhere by the investor's choice; F4 fixed in constitution 2.1.0)
+Look here first: hooks/order-gate.js:75 (the Kite route, open in Claude Duet and Claude Code as the investor decided), .specify/memory/constitution.md:31 (Principle I now names Kite's approval page)
 Lenses run: correctness, security (approval bypass, forged or edited drafts, replay across routes and prefixes), tests; self-review by the builder session, no separate reviewer agent
 Revert: git revert of the merge commit, then node scripts/build.js; no data to back out (no profile, draft or state format change)
 Checked mechanically: drafts cannot be hand-written (hooks/state-guard.js DRAFTS rule) and an edited draft fails the created_hash check (test); approval_method must be exactly "browser" (test: missing, "auto" and "BROWSER " denied); a row used on either route is refused on the other (test); every pre-existing order and gate test passes unchanged; no new dependency; no secrets
