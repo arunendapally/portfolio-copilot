@@ -10,7 +10,8 @@
       "leftAt": "2026-11-07T14:15:25.440Z"
     },
     "5": {
-      "enteredAt": "2026-11-07T14:15:25.440Z"
+      "enteredAt": "2026-11-07T14:15:25.440Z",
+      "leftAt": "2026-12-12T16:44:43.793Z"
     }
   },
   "gates": {
@@ -30,7 +31,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-11-07T14:20:00.234Z",
+  "updatedAt": "2026-12-12T16:44:43.796Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -104,5 +105,8 @@
     "tests/ibkr-bucket.test.js": "ce7f2f5f6ab8eeb2",
     "tests/mf-names.test.js": "b282cd271ed05aed",
     "tests/missing-profile.test.js": "5ac8e4599dd4fd24"
-  }
+  },
+  "closedAt": "2026-12-12T16:44:43.793Z",
+  "closedBy": "Arun Endapally",
+  "closedReason": "merged in PR #44"
 }

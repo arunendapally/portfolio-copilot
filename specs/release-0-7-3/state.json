@@ -10,7 +10,8 @@
       "leftAt": "2026-11-08T04:52:27.077Z"
     },
     "5": {
-      "enteredAt": "2026-11-08T04:52:27.077Z"
+      "enteredAt": "2026-11-08T04:52:27.077Z",
+      "leftAt": "2026-12-12T16:45:07.983Z"
     }
   },
   "gates": {
@@ -30,7 +31,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-11-11T16:09:04.543Z",
+  "updatedAt": "2026-12-12T16:45:07.985Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -129,5 +130,8 @@
     "tests/mf-names.test.js": "b282cd271ed05aed",
     "tests/missing-profile.test.js": "5ac8e4599dd4fd24",
     "tests/paged-reads.test.js": "d7d1440eb77dd497"
-  }
+  },
+  "closedAt": "2026-12-12T16:45:07.983Z",
+  "closedBy": "Arun Endapally",
+  "closedReason": "merged in PR #46"
 }
