@@ -10,7 +10,8 @@
       "leftAt": "2026-11-07T04:07:52.544Z"
     },
     "5": {
-      "enteredAt": "2026-11-07T04:07:52.544Z"
+      "enteredAt": "2026-11-07T04:07:52.544Z",
+      "leftAt": "2026-12-12T16:44:33.374Z"
     }
   },
   "gates": {
@@ -30,7 +31,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-11-07T04:24:40.217Z",
+  "updatedAt": "2026-12-12T16:44:33.376Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -99,5 +100,8 @@
     "portfolio-copilot.plugin": "e6244548aac66955",
     "tests/ibkr-bucket.test.js": "ce7f2f5f6ab8eeb2",
     "tests/missing-profile.test.js": "5ac8e4599dd4fd24"
-  }
+  },
+  "closedAt": "2026-12-12T16:44:33.374Z",
+  "closedBy": "Arun Endapally",
+  "closedReason": "merged in PR #43"
 }
