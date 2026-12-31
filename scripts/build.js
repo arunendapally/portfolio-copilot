@@ -10,6 +10,8 @@ const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..');
 const SHARED = ['core', 'hooks', 'skills', 'agents', 'context', 'LICENSE', 'DISCLAIMER.md'];
+// The local engine (spec 002 US7) ships too.
+const SHIPPED = [...SHARED, 'local', '.claude-plugin/plugin.json', 'README.md'];
 
 function walk(rel) {
   const abs = path.join(ROOT, rel);
@@ -23,8 +25,7 @@ function manifest() {
 
 function fullFiles() {
   const files = new Map();
-  // The local engine (spec 002 US7) ships with the full edition only.
-  for (const rel of [...SHARED, 'local', '.claude-plugin/plugin.json', 'README.md'].flatMap(walk)) files.set(rel.split(path.sep).join('/'), fs.readFileSync(path.join(ROOT, rel)));
+  for (const rel of SHIPPED.flatMap(walk)) files.set(rel.split(path.sep).join('/'), fs.readFileSync(path.join(ROOT, rel)));
   return files;
 }
 
@@ -83,4 +84,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { fullFiles, zip };
+module.exports = { SHIPPED, fullFiles, zip, crc32 };
