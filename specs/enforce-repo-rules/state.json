@@ -1,0 +1,18 @@
+{
+  "feature": "enforce-repo-rules",
+  "lane": "light",
+  "stage": 4,
+  "branch": "chore/enforce-repo-rules",
+  "createdAt": "2026-12-31T08:31:25.531Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-31T08:31:25.531Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-31T08:31:25.531Z"
+}
