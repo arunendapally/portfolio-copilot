@@ -1,36 +1,48 @@
-<!-- The task's one document and its PR body. Aim for 150 words: say each thing once, and leave out a line that would only say "none".
-     If a user could notice the change, stop: it is a bug or a feature. -->
+<!-- claude-projects-attribution: {"github_login":"arunendapally"} -->
+_Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_016MpykdyHaMq9cMY8X2Lih9?thread=cmsg_016MpykdyHaMq9cMY8X2Lih9JMpTynayBKfFCD6K3LNgWu)_
 
 ## Summary
 
-<!-- What changed, in one sentence. -->
+Three rules that lived only in prose now fail the test suite when broken.
 
 ## Change
 
-<!-- Only what the summary does not say: each choice the request left open, and what was left alone. -->
+| Rule | Check in `tests/repo-rules.test.js` |
+|---|---|
+| Every change to shipped files bumps the version (docs/release.md) | Shipped files are compared with the release tag of the version in plugin.json |
+| The root `.plugin` file is rebuilt (docs/release.md, step 3) | Its contents are compared with the source by checksum |
+| CLAUDE.md stays short | CLAUDE.md and AGENTS.md together: at most 100 lines |
+
+- README.md ships in the bundle, so a README-only edit after a release also needs a new version.
+- `.claude/CLAUDE.md` is unchanged: 3 lines, one rule, specific to this repo.
 
 ## Why
 
-<!-- One line: what it prevents or unblocks, with its link. -->
+The version rule was missed in merged PRs #56, #57 and #67, and #57 also left the bundle stale. The new checks fail on those commits and pass on the 1.2.0 release (#70).
 
 ## Behaviour change
 
-<!-- None, because <evidence>. -->
+None, because no shipped file changes; `node scripts/build.js` gives the same `.plugin` file.
 
 ## Test results
 
-<!-- Example:
-Suite: 140 passed (baseline 138); the 2 new tests fail without the change -->
+Suite: 312 passed (baseline 307)
+Version: editing `core/lib/crash.js` fails; rebuilding alone still fails; bumping to 1.2.1 and rebuilding passes
+Bundle: the same edit fails until `node scripts/build.js` is run
+CLAUDE.md: 103 lines fails; restored, it passes
 
 ## Pre-review
 
-<!-- Keep each prefix as written: the gate reads them. Risk is medium for any code. Example:
 Risk: medium
 Open findings: 0
-Look here first: src/config.ts:4 (should a bad value stop the start?)
-Lenses run: correctness, tests
-Revert: git revert of the merge; no data to back out -->
+Look here first: tests/repo-rules.test.js:20 (is it fine that this test asks GitHub for the release tag when the clone has none, and fails if it cannot?)
+Lenses run: correctness, tests, simplicity (builder self-review, 4 code lines)
+Revert: git revert of the merge; no data to back out
 
 ## Not verified
 
-<!-- What nobody checked, one line each, or: None, because <reason>. -->
+The rule against live broker calls is still prose: its hook belongs in `.claude/settings.json`, which a person has to add.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01D7nWp7j9Vi5pUk3P55pduv
