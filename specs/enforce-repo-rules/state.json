@@ -1,20 +1,42 @@
 {
   "feature": "enforce-repo-rules",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "chore/enforce-repo-rules",
   "createdAt": "2026-12-31T08:31:25.531Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-31T08:31:25.531Z"
+      "enteredAt": "2026-12-31T08:31:25.531Z",
+      "leftAt": "2026-12-31T08:34:44.105Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T08:34:44.105Z",
+      "leftAt": "2026-12-31T08:35:07.557Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T08:34:43.883Z",
+      "approvedAt": "2026-12-31T08:34:43.883Z",
+      "auto": true,
+      "fingerprint": "f16e25e29b5043e4"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T08:35:07.112Z",
+      "approvedAt": "2026-12-31T08:35:07.112Z",
+      "auto": true,
+      "fingerprint": "f16e25e29b5043e4"
+    }
+  },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-31T08:34:23.186Z",
+  "updatedAt": "2026-12-31T08:35:07.557Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -23,11 +45,37 @@
       "tree": "0cc2a6c2a3892ae2",
       "runs": 1,
       "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 312,
+      "at": "2026-12-31T08:35:04.616Z",
+      "tree": "0cc2a6c2a3892ae2",
+      "runs": 1,
+      "runtime": "v22.24.0"
     }
   },
   "baseline": 312,
   "baselineRuntime": "v22.24.0",
   "proofBase": "61bcc474620719b2989ad008b62f7e135b0f88ab",
-  "lastPacketHead": "ff7a9a0",
-  "ledgerIds": []
+  "lastPacketHead": "2edcea4",
+  "ledgerIds": [],
+  "sizeChecked": 4,
+  "riskTier": "medium",
+  "reviewedSha": "2edcea44ff760ccc52f435d3ab650f3ce6f6584f",
+  "reviewedFiles": [
+    "docs/release.md",
+    "scripts/build.js",
+    "specs/enforce-repo-rules/review-packet.md",
+    "specs/enforce-repo-rules/review.md",
+    "specs/enforce-repo-rules/state.json",
+    "specs/enforce-repo-rules/task.md",
+    "tests/repo-rules.test.js"
+  ],
+  "reviewedHashes": {
+    "docs/release.md": "3a0cdc5a3f23fcb2",
+    "scripts/build.js": "d98159854113d305",
+    "tests/repo-rules.test.js": "2a77a87678c84ebb"
+  },
+  "closedAt": "2026-12-31T08:35:07.557Z"
 }
